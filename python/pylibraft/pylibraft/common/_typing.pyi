@@ -3,9 +3,8 @@
 
 from typing import Protocol
 
-from pylibraft.common.cuda import Stream
 
 class HasCudaStream(Protocol):
     def __cuda_stream__(self) -> tuple[int, int]: ...
 
-CudaStreamLike = Stream | HasCudaStream | int
+CudaStreamLike = HasCudaStream | int

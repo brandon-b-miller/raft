@@ -58,7 +58,7 @@ def synchronize(stream):
     '''
     Same as cudaStreamSynchronize, but can be interrupted
     if called within a `with cuda_interruptible()` block.
-    Accepts a Stream, int cudaStream_t pointer, or any object
+    Accepts an int cudaStream_t pointer or any object
     implementing the __cuda_stream__ protocol.
     '''
     cdef cudaStream_t c_stream_t
@@ -68,7 +68,7 @@ def synchronize(stream):
     elif isinstance(stream, int):
         c_stream_t = <cudaStream_t><uintptr_t>stream
     else:
-        raise TypeError("stream must be a Stream, int, or __cuda_stream__ protocol object")
+        raise TypeError("stream must be an int or __cuda_stream__ protocol object")
     with nogil:
         inter_synchronize(c_stream_t)
 

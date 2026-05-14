@@ -27,41 +27,32 @@ cdef class DeviceResources:
 
     Parameters
     ----------
-    stream : Optional stream to use for ordering CUDA instructions
-             Accepts pylibraft.common.Stream() or uintptr_t (cudaStream_t)
+    stream : Optional stream to use for ordering CUDA instructions.
+             Accepts any object implementing the ``__cuda_stream__``
+             protocol (e.g. ``cuda.core.experimental.Stream``,
+             ``cupy.cuda.Stream``) or a raw ``int`` cudaStream_t pointer.
 
     Examples
     --------
 
     Basic usage:
 
-    >>> from pylibraft.common import Stream, DeviceResources
-    >>> stream = Stream()
-    >>> handle = DeviceResources(stream)
+    >>> from pylibraft.common import DeviceResources
+    >>> handle = DeviceResources()
     >>>
     >>> # call algos here
     >>>
     >>> # final sync of all work launched in the stream of this handle
-    >>> # this is same as `raft.cuda.Stream.sync()` call, but safer in case
-    >>> # the default stream inside the `device_resources` is being used
     >>> handle.sync()
     >>> del handle  # optional!
 
     Using a cuPy stream with RAFT device_resources:
 
     >>> import cupy
-    >>> from pylibraft.common import Stream, DeviceResources
+    >>> from pylibraft.common import DeviceResources
     >>>
     >>> cupy_stream = cupy.cuda.Stream()
     >>> handle = DeviceResources(stream=cupy_stream.ptr)
-
-    Using a RAFT stream with CuPy ExternalStream:
-
-    >>> import cupy
-    >>> from pylibraft.common import Stream
-    >>>
-    >>> raft_stream = Stream()
-    >>> cupy_stream = cupy.cuda.ExternalStream(raft_stream.get_ptr())
     """
 
     def __cinit__(self, stream=None, n_streams=0):
@@ -94,7 +85,7 @@ cdef class DeviceResources:
             else:
                 self.c_obj.reset(new handle_t(c_stream_t))
         else:
-            raise TypeError("stream must be a Stream object, int cudaStream_t pointer, "
+            raise TypeError("stream must be an int cudaStream_t pointer "
                             "or an object implementing the __cuda_stream__ protocol")
 
     def sync(self):
@@ -134,42 +125,32 @@ cdef class Handle(DeviceResources):
 
     Parameters
     ----------
-    stream : Optional stream to use for ordering CUDA instructions
-            Accepts pylibraft.common.Stream() or uintptr_t (cudaStream_t)
+    stream : Optional stream to use for ordering CUDA instructions.
+             Accepts any object implementing the ``__cuda_stream__``
+             protocol (e.g. ``cuda.core.experimental.Stream``,
+             ``cupy.cuda.Stream``) or a raw ``int`` cudaStream_t pointer.
 
     Examples
     --------
 
     Basic usage:
 
-    >>> from pylibraft.common import Stream, Handle
-    >>> stream = Stream()
-    >>> handle = Handle(stream)
+    >>> from pylibraft.common import Handle
+    >>> handle = Handle()
     >>>
     >>> # call algos here
     >>>
     >>> # final sync of all work launched in the stream of this handle
-    >>> # this is same as `raft.cuda.Stream.sync()` call, but safer in case
-    >>> # the default stream inside the `handle_t` is being used
     >>> handle.sync()
     >>> del handle  # optional!
 
     Using a cuPy stream with RAFT device_resources:
 
     >>> import cupy
-    >>> from pylibraft.common import Stream, Handle
+    >>> from pylibraft.common import Handle
     >>>
     >>> cupy_stream = cupy.cuda.Stream()
     >>> handle = Handle(stream=cupy_stream.ptr)
-
-    Using a RAFT stream with CuPy ExternalStream:
-
-    >>> import cupy
-    >>> from pylibraft.common import Stream
-    >>>
-    >>> raft_stream = Stream()
-    >>> cupy_stream = cupy.cuda.ExternalStream(raft_stream.get_ptr())
-
     """
     def __getstate__(self):
         return self.n_streams
